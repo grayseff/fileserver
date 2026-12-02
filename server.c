@@ -308,11 +308,13 @@ sendresponse(int client, int dirfd, const char *file, int status)
 			if (errno == EINTR)
 				continue;
 			perror("write");
-			close(fd);
+			if (fd >= 0)
+				close(fd);
 			return -1;
 		}
 		if (n==0) {
-			close(fd);
+			if (fd >= 0)
+				close(fd);
 			return -1;
 		}
 		sent += (size_t)n;
@@ -321,7 +323,8 @@ sendresponse(int client, int dirfd, const char *file, int status)
 	if (status == 404) {
 		static const char msg[] =
 			"<h1>404: These aren't the pages you're looking for</h1>\n";
-		write(client, msg, sizeof(msg) -1);
+		if (write(client, msg, sizeof(msg) -1) < 0)
+			return -1;
 		return 0;
 	}
 	printf("Reading %s (fd = %d)\n", file, fd);
