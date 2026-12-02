@@ -41,6 +41,13 @@ main(void)
 		return EXIT_FAILURE;
 	}
 
+	sa.sa_handler = SIG_IGN;
+
+	if (sigaction(SIGPIPE, &sa, NULL) < 0) {
+		perror("SIGPIPE setup");
+		return EXIT_FAILURE;
+	}
+
 	dirfd = open("files", O_RDONLY | O_DIRECTORY);
 	if (dirfd < 0) {
 		perror("open files");
@@ -232,7 +239,9 @@ safepath(const char *path)
 		return 0;
 
 	for (p = path + 1; *p; p++) {
-		if (*p == '\\' || (unsigned char)*p < 32 || (unsigned char)*p == 127 )
+		if (*p == '\\' ||
+		(unsigned char)*p < 32 ||
+		(unsigned char)*p == 127 )
 			return 0;
 
 		if (*p == '.' &&  p[-1] == '/')
